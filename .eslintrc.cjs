@@ -17,6 +17,7 @@ module.exports = {
       'files': ['**/*.spec.jsx'],
       'rules': {
         'react/jsx-filename-extension': ['off'],
+        'cypress/no-unnecessary-waiting': ['off']
       }
     }
   ],

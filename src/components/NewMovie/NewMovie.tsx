@@ -1,42 +1,39 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { TextField } from '../TextField';
 
 export const NewMovie = () => {
-  // Increase the count after successful form submission
-  // to reset touched status of all the `Field`s
-  const [count] = useState(0);
+  /* Bump this key after each successful submit so every TextField
+     inside the form resets its internal “touched” flags. */
+  const [renderKey, setRenderKey] = useState(0);
 
   return (
-    <form className="NewMovie" key={count}>
-      <h2 className="title">Add a movie</h2>
+    <form key={renderKey} className="space-y-6">
+      <h2 className="text-2xl font-semibold">Add a movie</h2>
 
       <TextField
-        name="title"
         label="Title"
-        value=""
-        onChange={() => {}}
-        required
+        error={''}
+        // {...register('title')}
       />
 
-      <TextField name="description" label="Description" value="" />
+      <TextField label="Description" error={''} />
 
-      <TextField name="imgUrl" label="Image URL" value="" />
+      <TextField label="Image URL" placeholder="https://…" error={''} />
 
-      <TextField name="imdbUrl" label="Imdb URL" value="" />
+      <TextField label="Imdb URL" placeholder="https://imdb.com/…" error={''} />
 
-      <TextField name="imdbId" label="Imdb ID" value="" />
+      <TextField label="Imdb ID" placeholder="tt1234567" error={''} />
 
-      <div className="field is-grouped">
-        <div className="control">
-          <button
-            type="submit"
-            data-cy="submit-button"
-            className="button is-link"
-          >
-            Add
-          </button>
-        </div>
-      </div>
+      <button
+        type="submit"
+        data-cy="submit-button"
+        className="btn btn-primary w-full"
+      >
+        Add
+      </button>
     </form>
   );
 };

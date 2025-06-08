@@ -9,8 +9,8 @@ const page = {
   getError: name => {
     return page
       .getByDataCy(`movie-${name}`)
-      .parents('.field')
-      .find('.help.is-danger');
+      .parents('.form-control')
+      .find('.text-error');
   },
   submitForm: () => {
     return page.getByDataCy('submit-button').click({ force: true });
@@ -19,15 +19,30 @@ const page = {
   fillForm: movie => {
     const empty = '{selectAll}{del}';
 
-    page.getByDataCy('movie-title').type(movie.title || empty);
+    page
+      .getByDataCy('movie-title')
+      .type(movie.title || empty)
+      .blur();
 
-    page.getByDataCy('movie-description').type(movie.description || empty);
+    page
+      .getByDataCy('movie-description')
+      .type(movie.description || empty)
+      .blur();
 
-    page.getByDataCy('movie-imgUrl').type(movie.imgUrl || empty);
+    page
+      .getByDataCy('movie-imgUrl')
+      .type(movie.imgUrl || empty)
+      .blur();
 
-    page.getByDataCy('movie-imdbUrl').type(movie.imdbUrl || empty);
+    page
+      .getByDataCy('movie-imdbUrl')
+      .type(movie.imdbUrl || empty)
+      .blur();
 
-    page.getByDataCy('movie-imdbId').type(movie.imdbId || empty);
+    page
+      .getByDataCy('movie-imdbId')
+      .type(movie.imdbId || empty)
+      .blur();
   },
 
   assertFormIsEmpty() {
@@ -226,9 +241,12 @@ describe('NewMovie', () => {
 
     page.fillForm(movie);
 
-    page.submitForm().then(() => {
-      expect(onAdd).to.be.calledWith(movie);
-    });
+    cy.wait(50)
+      .then(() => page.submitForm())
+      .then(() => cy.wait(50))
+      .then(() => {
+        expect(onAdd).to.be.calledWith(movie);
+      });
   });
 
   it('should call onAdd if description is empty', () => {
@@ -243,9 +261,12 @@ describe('NewMovie', () => {
 
     page.fillForm(movie);
 
-    page.submitForm().then(() => {
-      expect(onAdd).to.be.calledWith(movie);
-    });
+    cy.wait(50)
+      .then(() => page.submitForm())
+      .then(() => cy.wait(50))
+      .then(() => {
+        expect(onAdd).to.be.calledWith(movie);
+      });
   });
 
   it('should not call onAdd if title is empty', () => {

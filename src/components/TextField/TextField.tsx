@@ -1,56 +1,58 @@
 import classNames from 'classnames';
-import React, { useState } from 'react';
+import { forwardRef, InputHTMLAttributes, useState } from 'react';
 
-type Props = {
-  name: string;
-  value: string;
+type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'name'> & {
+  /** form field name (required by react-hook-form) */
+  name?: string;
+  /** human-readable label (defaults to `name`) */
   label?: string;
-  placeholder?: string;
-  required?: boolean;
-  onChange?: (newValue: string) => void;
+  /** validation error message from RHF, if any */
+  error?: string;
 };
 
 function getRandomDigits() {
   return Math.random().toFixed(16).slice(2);
 }
 
-export const TextField: React.FC<Props> = ({
-  name,
-  value,
-  label = name,
-  placeholder = `Enter ${label}`,
-  required = false,
-  onChange = () => {},
-}) => {
-  // generate a unique id once on component load
-  const [id] = useState(() => `${name}-${getRandomDigits()}`);
+export const TextField = forwardRef<HTMLInputElement, Props>(
+  (
+    {
+      name,
+      label = name,
+      placeholder = `Enter ${label}`,
+      error,
+      className,
+      ...inputProps
+    },
+    ref,
+  ) => {
+    const [id] = useState(() => `${name}-${getRandomDigits()}`);
+    const hasError = Boolean(error);
 
-  // To show errors only if the field was touched (onBlur)
-  const [touched, setTouched] = useState(false);
-  const hasError = touched && required && !value;
+    return (
+      <div className="form-control w-full">
+        <label htmlFor={id} className="label">
+          <span className="label-text">{label}</span>
+        </label>
 
-  return (
-    <div className="field">
-      <label className="label" htmlFor={id}>
-        {label}
-      </label>
-
-      <div className="control">
         <input
-          type="text"
           id={id}
-          data-cy={`movie-${name}`}
-          className={classNames('input', {
-            'is-danger': hasError,
-          })}
+          name={name}
+          ref={ref}
           placeholder={placeholder}
-          value={value}
-          onChange={event => onChange(event.target.value)}
-          onBlur={() => setTouched(true)}
+          data-cy={`movie-${name}`}
+          className={classNames(
+            'input input-bordered w-full',
+            { 'input-error': hasError },
+            className,
+          )}
+          {...inputProps}
         />
-      </div>
 
-      {hasError && <p className="help is-danger">{`${label} is required`}</p>}
-    </div>
-  );
-};
+        {hasError && <p className="mt-1 text-sm text-error">{error}</p>}
+      </div>
+    );
+  },
+);
+
+TextField.displayName = 'TextField';

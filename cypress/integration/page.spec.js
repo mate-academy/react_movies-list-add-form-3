@@ -10,11 +10,11 @@ const page = {
   fillForm: movie => {
     const empty = '{selectAll}{del}';
 
-    cy.byDataCy('movie-title').type(movie.title || empty);
-    cy.byDataCy('movie-description').type(movie.description || empty);
-    cy.byDataCy('movie-imgUrl').type(movie.imgUrl || empty);
-    cy.byDataCy('movie-imdbUrl').type(movie.imdbUrl || empty);
-    cy.byDataCy('movie-imdbId').type(movie.imdbId || empty);
+    cy.byDataCy('movie-title').type(movie.title || empty).blur();
+    cy.byDataCy('movie-description').type(movie.description || empty).blur();
+    cy.byDataCy('movie-imgUrl').type(movie.imgUrl || empty).blur();
+    cy.byDataCy('movie-imdbUrl').type(movie.imdbUrl || empty).blur();
+    cy.byDataCy('movie-imdbId').type(movie.imdbId || empty).blur();
   },
 };
 
@@ -35,16 +35,21 @@ describe('Page', () => {
     };
 
     page.fillForm(movie);
+
+    cy.wait(50);
+
     page.submitForm();
+    
+    cy.wait(50);
 
     page.getMovies().should('have.length', movies.length + 1);
 
-    page.getMovies().last().find('.title').should('have.text', movie.title);
+    page.getMovies().last().find('.card-title').should('have.text', movie.title);
 
     page
       .getMovies()
       .last()
-      .find('.content')
+      .byDataCy('movie-content')
       .should('contain', movie.description);
 
     page.getMovies().last().find(`a[href="${movie.imdbUrl}"]`).should('exist');

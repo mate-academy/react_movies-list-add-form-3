@@ -1,6 +1,5 @@
 import React from 'react';
 
-import './MoviesList.scss';
 import { MovieCard } from '../MovieCard';
 import { Movie } from '../../types/Movie';
 
@@ -9,7 +8,7 @@ interface Props {
 }
 
 export const MoviesList: React.FC<Props> = ({ movies }) => (
-  <div className="movies">
+  <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
     {movies.map(movie => (
       <MovieCard key={movie.imdbId} movie={movie} />
     ))}
